@@ -31,7 +31,7 @@ class ReservationManager
             throw new \DomainException(sprintf('Nombre de places invalide. Places restantes : %d.', $remaining));
         }
 
-        $total = bcmul($event->getPrice(), (string) $seats, 2);
+        $total = number_format((float) $event->getPrice() * $seats, 2, '.', '');
 
         $reservation = (new Reservation())
             ->setUser($user)
