@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }} — CommunityHub{% endblock %}
+
+{% block body %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{{ path('app_event_index') }}">Ateliers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ event.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            {% if event.image %}
+                <img src="{{ asset('uploads/events/' ~ event.image) }}" class="w-100" alt="{{ event.title }}" style="max-height:360px;object-fit:cover;">
+            {% else %}
+                <div class="hero-gradient d-flex align-items-center justify-content-center text-white" style="height:240px;">
+                    <i class="bi {{ event.category.icon }}" style="font-size:4rem;"></i>
+                </div>
+            {% endif %}
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-{{ event.category.color }}">{{ event.category.name }}</span>
+                    <span class="badge bg-{{ event.isOnline ? 'info text-dark' : 'light text-dark border' }}">
+                        <i class="bi {{ event.isOnline ? 'bi-camera-video' : 'bi-geo-alt' }} me-1"></i>
+                        {{ event.isOnline ? 'En ligne' : 'Présentiel' }}
+                    </span>
+                </div>
+                <h1 class="h2 fw-bold mb-3">{{ event.title }}</h1>
+                <div class="row g-3 mb-4 text-muted small">
+                    <div class="col-sm-6"><i class="bi bi-calendar3 me-1"></i>Début : <strong>{{ event.startAt|date('d/m/Y à H:i') }}</strong></div>
+                    <div class="col-sm-6"><i class="bi bi-clock me-1"></i>Fin : <strong>{{ event.endAt|date('d/m/Y à H:i') }}</strong></div>
+                    <div class="col-12"><i class="bi bi-pin-map me-1"></i>Lieu : <strong>{{ event.location }}</strong></div>
+                </div>
+                <hr>
+                <h2 class="h5 fw-bold mb-2">Programme & description</h2>
+                <div class="lh-lg">{{ event.description|nl2br }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted">Tarif par place</span>
+                <span class="h3 fw-bold text-primary mb-0">{{ event.isFree() ? 'Gratuit' : event.price ~ ' €' }}</span>
+            </div>
+            <div class="mb-3 small">
+                Places restantes : <strong>{{ event.remainingSeats }} / {{ event.capacity }}</strong>
+            </div>
+
+            {% if not event.isBookable() %}
+                <div class="alert alert-secondary mb-0">
+                    <i class="bi bi-info-circle me-1"></i>Les réservations pour cet atelier sont closes ou complètes.
+                </div>
+            {% elseif not app.user %}
+                <div class="alert alert-info mb-3">
+                    Connectez-vous pour réserver votre place.
+                </div>
+                <a href="{{ path('app_login') }}" class="btn btn-primary w-100">Se connecter</a>
+            {% else %}
+                {{ form_start(reservationForm) }}
+                    {{ form_row(reservationForm.seats) }}
+                    {{ form_row(reservationForm.notes) }}
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        <i class="bi bi-calendar-check me-1"></i>Confirmer ma réservation
+                    </button>
+                {{ form_end(reservationForm) }}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modérer le sujet — Admin{% endblock %}
+
+{% block body %}
+<h1 class="h3 fw-bold mb-4">Modérer : {{ topic.title }}</h1>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{{ path('app_admin_forum_index') }}" class="btn btn-outline-secondary">Retour</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+
+<h2 class="h5 fw-bold mb-3">Réponses ({{ topic.posts|length }})</h2>
+<div class="d-flex flex-column gap-2">
+    {% for post in topic.posts %}
+        <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row justify-content-between align-items-start gap-3">
+            <div>
+                <div class="small text-muted mb-1"><strong>@{{ post.author.username }}</strong> · {{ post.createdAt|date('d/m/Y H:i') }}</div>
+                <div>{{ post.content|nl2br }}</div>
+            </div>
+            <form method="post" action="{{ path('app_admin_forum_post_delete', {id: post.id}) }}" data-confirm="Supprimer cette réponse ?">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_post_' ~ post.id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+            </form>
+        </div>
+    {% else %}
+        <p class="text-muted">Aucune réponse.</p>
+    {% endfor %}
+</div>
+{% endblock %}

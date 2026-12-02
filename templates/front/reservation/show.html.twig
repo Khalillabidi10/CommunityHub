@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation {{ reservation.reference }} — CommunityHub{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <div>
+                        <span class="text-muted small">Récapitulatif de réservation</span>
+                        <h1 class="h3 fw-bold mb-0">{{ reservation.reference }}</h1>
+                    </div>
+                    <span class="badge fs-6 bg-{{ reservation.statusBadgeClass }}">{{ reservation.statusLabel }}</span>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <h2 class="h5 fw-bold mb-2">{{ reservation.event.title }}</h2>
+                    <div class="small text-muted">
+                        <div><i class="bi bi-calendar3 me-1"></i>{{ reservation.event.startAt|date('d/m/Y à H:i') }} — {{ reservation.event.endAt|date('H:i') }}</div>
+                        <div><i class="bi bi-geo-alt me-1"></i>{{ reservation.event.location }}</div>
+                    </div>
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Participant</dt>
+                    <dd class="col-sm-8">{{ reservation.user.fullName }} ({{ reservation.user.email }})</dd>
+
+                    <dt class="col-sm-4 text-muted">Nombre de places</dt>
+                    <dd class="col-sm-8">{{ reservation.seats }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Montant total</dt>
+                    <dd class="col-sm-8 fw-bold">{{ reservation.totalAmount == '0.00' ? 'Gratuit' : reservation.totalAmount ~ ' €' }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Date de demande</dt>
+                    <dd class="col-sm-8">{{ reservation.createdAt|date('d/m/Y à H:i') }}</dd>
+
+                    {% if reservation.notes %}
+                        <dt class="col-sm-4 text-muted">Remarques</dt>
+                        <dd class="col-sm-8">{{ reservation.notes }}</dd>
+                    {% endif %}
+                </dl>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{{ path('app_profile_reservations') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Mes réservations
+                    </a>
+                    {% if reservation.canBeCancelledByUser() %}
+                        <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}" data-confirm="Voulez-vous vraiment annuler cette réservation ?">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ reservation.id) }}">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle me-1"></i>Annuler la réservation
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

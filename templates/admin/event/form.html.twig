@@ -1,0 +1,48 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ isEdit ? 'Modifier' : 'Ajouter' }} un atelier — Admin{% endblock %}
+
+{% block body %}
+<h1 class="h3 fw-bold mb-4">{{ isEdit ? 'Modifier l\'atelier' : 'Nouvel atelier' }}</h1>
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width:850px;">
+    {{ form_start(form) }}
+        {{ form_row(form.title) }}
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.category) }}</div>
+            <div class="col-md-6">{{ form_row(form.location) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.startAt) }}</div>
+            <div class="col-md-6">{{ form_row(form.endAt) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.capacity) }}</div>
+            <div class="col-md-6">{{ form_row(form.price) }}</div>
+        </div>
+        <div class="d-flex gap-4 mb-3">
+            {{ form_row(form.isOnline) }}
+            {{ form_row(form.isAvailable) }}
+        </div>
+        {{ form_row(form.description) }}
+
+        <div class="mb-3">
+            {{ form_row(form.imageFile) }}
+            {% if event.image %}
+                <div class="mt-2">
+                    <div class="small text-muted mb-1">Image actuelle :</div>
+                    <img src="{{ asset('uploads/events/' ~ event.image) }}" alt="" class="rounded border" style="max-height:140px;">
+                </div>
+            {% endif %}
+            <img id="event-image-preview" src="" alt="Prévisualisation" class="rounded border mt-2 d-none" style="max-height:140px;">
+            {% if form.removeImage is defined %}
+                <div class="mt-2">{{ form_row(form.removeImage) }}</div>
+            {% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a href="{{ path('app_admin_event_index') }}" class="btn btn-outline-secondary">Retour</a>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

@@ -22,27 +22,59 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_home') }}"><i class="bi bi-house-door me-1"></i>Accueil</a>
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active fw-semibold' : '' }}" href="{{ path('app_home') }}">
+                            <i class="bi bi-house-door me-1"></i>Accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_blog' ? 'active fw-semibold' : '' }}" href="{{ path('app_blog_index') }}">
+                            <i class="bi bi-journal-richtext me-1"></i>Blog
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_forum' ? 'active fw-semibold' : '' }}" href="{{ path('app_forum_index') }}">
+                            <i class="bi bi-chat-dots me-1"></i>Forum
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_event' ? 'active fw-semibold' : '' }}" href="{{ path('app_event_index') }}">
+                            <i class="bi bi-calendar-event me-1"></i>Ateliers
+                        </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                     {% if app.user %}
                         {% if is_granted('ROLE_ADMIN') %}
                             <li class="nav-item">
-                                <a class="btn btn-outline-dark btn-sm" href="/admin">
-                                    <i class="bi bi-speedometer2 me-1"></i>Admin
+                                <a class="btn btn-outline-dark btn-sm" href="{{ path('app_admin_dashboard') }}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Administration
                                 </a>
                             </li>
                         {% endif %}
-                        <li class="nav-item">
-                            <span class="nav-link fw-medium">{{ app.user.userIdentifier }}</span>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle fw-medium" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle me-1"></i>{{ app.user.fullName }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-person me-2"></i>Mon profil</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_profile_reservations') }}"><i class="bi bi-calendar-check me-2"></i>Mes réservations</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{{ path('app_logout') }}" class="px-3 py-1">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                            <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="btn btn-outline-primary btn-sm" href="#">Connexion</a>
+                            <a class="btn btn-outline-primary btn-sm" href="{{ path('app_login') }}">Connexion</a>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-primary btn-sm" href="#">Inscription</a>
+                            <a class="btn btn-primary btn-sm" href="{{ path('app_register') }}">Inscription</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -66,9 +98,13 @@
     </main>
 
     <footer class="bg-white border-top py-4 mt-5">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small gap-2">
             <div>&copy; {{ 'now'|date('Y') }} <strong>CommunityHub</strong> — Plateforme Blog, Forum & Ateliers.</div>
-            <div>Développé avec Symfony & Bootstrap 5</div>
+            <div class="d-flex gap-3">
+                <a href="{{ path('app_blog_index') }}" class="text-muted text-decoration-none">Blog</a>
+                <a href="{{ path('app_forum_index') }}" class="text-muted text-decoration-none">Forum</a>
+                <a href="{{ path('app_event_index') }}" class="text-muted text-decoration-none">Ateliers</a>
+            </div>
         </div>
     </footer>
 
