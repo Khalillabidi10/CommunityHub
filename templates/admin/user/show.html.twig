@@ -1,0 +1,61 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Profil {{ client.fullName }} — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">{{ client.fullName }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_admin_user_edit', {id: client.id}) }}" class="btn btn-primary btn-sm">Modifier</a>
+        <a href="{{ path('app_admin_user_index') }}" class="btn btn-outline-secondary btn-sm">Retour</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted">Email</dt>
+        <dd class="col-sm-9">{{ client.email }}</dd>
+
+        <dt class="col-sm-3 text-muted">Pseudo</dt>
+        <dd class="col-sm-9">@{{ client.username }}</dd>
+
+        <dt class="col-sm-3 text-muted">Statut</dt>
+        <dd class="col-sm-9"><span class="badge bg-{{ client.isActive ? 'success' : 'danger' }}">{{ client.isActive ? 'Actif' : 'Désactivé' }}</span></dd>
+
+        <dt class="col-sm-3 text-muted">Bio</dt>
+        <dd class="col-sm-9">{{ client.bio ?: '—' }}</dd>
+    </dl>
+</div>
+
+<h2 class="h5 fw-bold mb-3">Historique des réservations ({{ reservations|length }})</h2>
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Référence</th>
+                <th>Atelier</th>
+                <th>Places</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th class="text-end">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservations %}
+                <tr>
+                    <td class="fw-semibold">{{ r.reference }}</td>
+                    <td>{{ r.event.title }}</td>
+                    <td>{{ r.seats }}</td>
+                    <td>{{ r.totalAmount == '0.00' ? 'Gratuit' : r.totalAmount ~ ' €' }}</td>
+                    <td><span class="badge bg-{{ r.statusBadgeClass }}">{{ r.statusLabel }}</span></td>
+                    <td class="text-end">
+                        <a href="{{ path('app_admin_reservation_show', {id: r.id}) }}" class="btn btn-sm btn-outline-primary">Détails</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-3">Aucune réservation.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

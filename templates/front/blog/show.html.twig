@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }} — CommunityHub{% endblock %}
+
+{% block body %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{{ path('app_blog_index') }}">Blog</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ article.title }}</li>
+    </ol>
+</nav>
+
+<article class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    {% if article.coverImage %}
+        <img src="{{ asset('uploads/articles/' ~ article.coverImage) }}" class="w-100" alt="{{ article.title }}" style="max-height:380px;object-fit:cover;">
+    {% endif %}
+    <div class="card-body p-4 p-md-5">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="badge bg-{{ article.category.color }}">{{ article.category.name }}</span>
+            <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ article.publishedAt|date('d/m/Y') }}</span>
+            <span class="text-muted small"><i class="bi bi-person me-1"></i>{{ article.author.fullName }}</span>
+            <span class="text-muted small"><i class="bi bi-eye me-1"></i>{{ article.viewsCount }} vues</span>
+        </div>
+
+        <h1 class="display-6 fw-bold mb-3">{{ article.title }}</h1>
+        <p class="lead text-muted mb-4">{{ article.summary }}</p>
+        <hr class="my-4">
+        <div class="fs-6 lh-lg">{{ article.content|nl2br }}</div>
+    </div>
+</article>
+{% endblock %}

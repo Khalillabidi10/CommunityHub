@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum — CommunityHub{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Forum d'entraide</h1>
+        <p class="text-muted small mb-0">{{ total }} sujet(s) de discussion</p>
+    </div>
+    <div>
+        {% if app.user %}
+            <a href="{{ path('app_forum_new') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Nouveau sujet
+            </a>
+        {% else %}
+            <a href="{{ path('app_login') }}" class="btn btn-outline-primary btn-sm">
+                Connectez-vous pour poser une question
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="get" class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Rechercher dans le forum...">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select form-select-sm">
+                <option value="">Toutes catégories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {{ selectedCategory and selectedCategory.id == cat.id ? 'selected' : '' }}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm">
+                <option value="">Tous statuts</option>
+                <option value="open" {{ selectedStatus == 'open' ? 'selected' : '' }}>Ouvert</option>
+                <option value="resolved" {{ selectedStatus == 'resolved' ? 'selected' : '' }}>Résolu</option>
+                <option value="closed" {{ selectedStatus == 'closed' ? 'selected' : '' }}>Fermé</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Filtrer</button>
+            {% if search or selectedCategory or selectedStatus %}
+                <a href="{{ path('app_forum_index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+{% if topics is empty %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-chat-square-text fs-1 text-muted mb-3"></i>
+        <h2 class="h5 fw-bold">Aucun sujet trouvé</h2>
+        <p class="text-muted mb-0">Soyez le premier à ouvrir une discussion !</p>
+    </div>
+{% else %}
+    <div class="list-group shadow-sm rounded-4 overflow-hidden">
+        {% for topic in topics %}
+            <a href="{{ path('app_forum_show', {slug: topic.slug}) }}" class="list-group-item list-group-item-action py-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            {% if topic.isPinned %}
+                                <span class="badge bg-dark"><i class="bi bi-pin-angle-fill me-1"></i>Épinglé</span>
+                            {% endif %}
+                            <span class="badge bg-{{ topic.category.color }}">{{ topic.category.name }}</span>
+                            <span class="fw-bold">{{ topic.title }}</span>
+                        </div>
+                        <div class="small text-muted">
+                            Par <strong>@{{ topic.author.username }}</strong> · {{ topic.createdAt|date('d/m/Y H:i') }} · {{ topic.posts|length }} réponse(s) · {{ topic.viewsCount }} vues
+                        </div>
+                    </div>
+                    <span class="badge bg-{{ topic.status == 'resolved' ? 'success' : (topic.status == 'closed' ? 'secondary' : 'primary') }}">
+                        {{ topic.status == 'resolved' ? 'Résolu' : (topic.status == 'closed' ? 'Fermé' : 'Ouvert') }}
+                    </span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% for p in 1..pages %}
+                    <li class="page-item {{ p == currentPage ? 'active' : '' }}">
+                        <a class="page-link" href="{{ path('app_forum_index', {q: search, category: selectedCategory ? selectedCategory.id : null, status: selectedStatus, page: p}) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

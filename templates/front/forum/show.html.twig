@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ topic.title }} — Forum CommunityHub{% endblock %}
+
+{% block body %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{{ path('app_forum_index') }}">Forum</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ topic.title }}</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <span class="badge bg-{{ topic.category.color }} me-1">{{ topic.category.name }}</span>
+                <span class="badge bg-{{ topic.status == 'resolved' ? 'success' : (topic.status == 'closed' ? 'secondary' : 'primary') }}">
+                    {{ topic.status == 'resolved' ? 'Résolu' : (topic.status == 'closed' ? 'Fermé' : 'Ouvert') }}
+                </span>
+            </div>
+            {% if is_granted('TOPIC_MARK_RESOLVED', topic) and topic.status == 'open' %}
+                <form method="post" action="{{ path('app_forum_resolve', {id: topic.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('resolve_topic_' ~ topic.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-check2-circle me-1"></i>Marquer comme résolu
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        <h1 class="h3 fw-bold mb-2">{{ topic.title }}</h1>
+        <div class="small text-muted mb-3">
+            Par <strong>@{{ topic.author.username }}</strong> · {{ topic.createdAt|date('d/m/Y H:i') }} · {{ topic.viewsCount }} vues
+        </div>
+        <div class="p-3 bg-light rounded-3">{{ topic.content|nl2br }}</div>
+    </div>
+</div>
+
+<h2 class="h5 fw-bold mb-3">{{ topic.posts|length }} Réponse(s)</h2>
+
+<div class="d-flex flex-column gap-3 mb-4">
+    {% for post in topic.posts %}
+        <div class="card border-0 shadow-sm rounded-4 {{ post.isSolution ? 'border border-success border-2' : '' }}">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="small text-muted">
+                        <strong>@{{ post.author.username }}</strong> · {{ post.createdAt|date('d/m/Y H:i') }}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if post.isSolution %}
+                            <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Meilleure réponse</span>
+                        {% elseif is_granted('TOPIC_MARK_RESOLVED', topic) %}
+                            <form method="post" action="{{ path('app_forum_mark_solution', {id: post.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('solution_post_' ~ post.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Marquer comme solution</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>{{ post.content|nl2br }}</div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">Aucune réponse pour le moment.</p>
+    {% endfor %}
+</div>
+
+{% if replyForm %}
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <h3 class="h5 fw-bold mb-3">Ajouter une réponse</h3>
+            {{ form_start(replyForm) }}
+                {{ form_row(replyForm.content) }}
+                <button type="submit" class="btn btn-primary"><i class="bi bi-reply me-1"></i>Répondre</button>
+            {{ form_end(replyForm) }}
+        </div>
+    </div>
+{% elseif not app.user %}
+    <div class="alert alert-info">
+        <a href="{{ path('app_login') }}" class="fw-semibold">Connectez-vous</a> pour participer à cette discussion.
+    </div>
+{% endif %}
+{% endblock %}

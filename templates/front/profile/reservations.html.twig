@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations — CommunityHub{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Mes réservations</h1>
+        <p class="text-muted small mb-0">Suivez l'état de vos inscriptions aux ateliers et événements</p>
+    </div>
+    <a href="{{ path('app_event_index') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Parcourir les ateliers
+    </a>
+</div>
+
+{% if reservations is empty %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+        <h2 class="h5 fw-bold">Aucune réservation pour le moment</h2>
+        <p class="text-muted mb-3">Découvrez nos prochains ateliers et réservez votre place en quelques clics.</p>
+        <div>
+            <a href="{{ path('app_event_index') }}" class="btn btn-primary">Voir le catalogue</a>
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Référence</th>
+                        <th>Atelier</th>
+                        <th>Date</th>
+                        <th>Places</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td class="fw-semibold">{{ reservation.reference }}</td>
+                            <td>
+                                <a href="{{ path('app_event_show', {slug: reservation.event.slug}) }}" class="text-decoration-none fw-medium">
+                                    {{ reservation.event.title }}
+                                </a>
+                            </td>
+                            <td class="small text-muted">{{ reservation.event.startAt|date('d/m/Y H:i') }}</td>
+                            <td>{{ reservation.seats }}</td>
+                            <td>{{ reservation.totalAmount == '0.00' ? 'Gratuit' : reservation.totalAmount ~ ' €' }}</td>
+                            <td>
+                                <span class="badge bg-{{ reservation.statusBadgeClass }}">{{ reservation.statusLabel }}</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ path('app_reservation_show', {id: reservation.id}) }}" class="btn btn-outline-secondary btn-sm">
+                                    Détails
+                                </a>
+                                {% if reservation.canBeCancelledByUser() %}
+                                    <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}" class="d-inline" data-confirm="Voulez-vous vraiment annuler cette réservation ?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('cancel_reservation_' ~ reservation.id) }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Annuler</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

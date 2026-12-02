@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil — CommunityHub{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px;">
+                        {{ user.fullName|slice(0,1)|upper }}
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ user.fullName }}</div>
+                        <div class="text-muted small">@{{ user.username }}</div>
+                    </div>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ path('app_profile') }}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-person me-2"></i>Informations personnelles
+                    </a>
+                    <a href="{{ path('app_profile_password') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-key me-2"></i>Mot de passe
+                    </a>
+                    <a href="{{ path('app_profile_reservations') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-calendar-check me-2"></i>Mes réservations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold mb-1">Informations personnelles</h1>
+                <p class="text-muted small mb-4">Compte créé le {{ user.createdAt|date('d/m/Y') }} — Email : <strong>{{ user.email }}</strong></p>
+
+                {{ form_start(profileForm) }}
+                    {{ form_row(profileForm.fullName) }}
+                    {{ form_row(profileForm.username) }}
+                    {{ form_row(profileForm.bio) }}
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Enregistrer les modifications
+                    </button>
+                {{ form_end(profileForm) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
