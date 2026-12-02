@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CommunityHub — Accueil{% endblock %}
+
+{% block body %}
+<div class="p-5 mb-4 rounded-4 text-white hero-gradient shadow-sm">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Bienvenue sur CommunityHub</h1>
+        <p class="col-md-8 fs-5 opacity-90">
+            Partagez vos connaissances sur le blog, échangez avec la communauté sur le forum et réservez votre place aux prochains ateliers.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-journal-richtext me-1"></i>Blog</span>
+            <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-chat-dots me-1"></i>Forum</span>
+            <span class="badge bg-light text-dark px-3 py-2"><i class="bi bi-calendar-event me-1"></i>Ateliers & Réservations</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
