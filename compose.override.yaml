@@ -1,5 +1,11 @@
 
 services:
+  app:
+    ports: !override
+      - "8082:80"
+  phpmyadmin:
+    ports: !override
+      - "8083:80"
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
